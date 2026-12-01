@@ -7,7 +7,7 @@ public enum ResultadoDoAviso {
 
     ENVIADO,
 
-    /** É certo que o provedor não recebeu a mensagem. */
+    /** É certo que o provedor não recebeu ou não aceitou a mensagem; o envio pode ser repetido. */
     FALHA,
 
     /** Não há como saber se o provedor aceitou a mensagem; não pode ser reenviada. */

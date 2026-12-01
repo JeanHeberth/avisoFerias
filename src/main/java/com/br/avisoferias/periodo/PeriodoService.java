@@ -9,6 +9,7 @@ import java.time.ZoneId;
 import java.time.format.DateTimeParseException;
 import java.util.List;
 import java.util.regex.Pattern;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.mongodb.core.MongoTemplate;
@@ -25,11 +26,14 @@ public class PeriodoService {
     private final PeriodoRepository repository;
     private final MongoTemplate mongoTemplate;
     private final Clock clock;
+    private final ApplicationEventPublisher eventos;
 
-    public PeriodoService(PeriodoRepository repository, MongoTemplate mongoTemplate, Clock clock) {
+    public PeriodoService(PeriodoRepository repository, MongoTemplate mongoTemplate, Clock clock,
+            ApplicationEventPublisher eventos) {
         this.repository = repository;
         this.mongoTemplate = mongoTemplate;
         this.clock = clock;
+        this.eventos = eventos;
     }
 
     public List<Periodo> listar() {
@@ -48,6 +52,7 @@ public class PeriodoService {
         } catch (DuplicateKeyException e) {
             throw dataRepetida();
         }
+        eventos.publishEvent(new PeriodoSalvo());
     }
 
     public void editar(String id, String dataInformada) {
@@ -64,6 +69,7 @@ public class PeriodoService {
         } catch (DuplicateKeyException e) {
             throw dataRepetida();
         }
+        eventos.publishEvent(new PeriodoSalvo());
     }
 
     public void excluir(String id) {

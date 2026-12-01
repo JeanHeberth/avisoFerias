@@ -5,42 +5,29 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 
-import java.time.Clock;
-import java.time.Instant;
 import java.time.ZoneId;
-import java.time.ZoneOffset;
 import java.time.ZonedDateTime;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.scheduling.support.CronExpression;
 
 class AgendamentoDoAvisoTests {
 
-    @ParameterizedTest
-    @CsvSource({
-            // horários em UTC; São Paulo está 3 horas atrás
-            "2999-10-10T15:00:00Z,     1",
-            "2999-10-10T15:00:59.900Z, 0",
-            "2999-10-10T15:00:30Z,     1",
-            "2999-10-10T14:59:59.500Z, 1",
-            "2999-10-10T14:59:00Z,     0",
-            "2999-10-10T15:01:00Z,     0",
-            "2999-10-10T12:00:00Z,     0",
-            "2999-10-10T18:30:00Z,     0",
-            "2999-10-10T03:00:00Z,     0"})
-    void soEnviaNoMinutoDasDozeHorasDeSaoPaulo(String instante, int envios) {
+    /** O horário e o que está devido são decididos pelo serviço, a cada verificação. */
+    @Test
+    void cadaDisparoVerificaOsAvisos() {
         AvisoDiarioService service = mock(AvisoDiarioService.class);
+        AgendamentoDoAviso agendamento = new AgendamentoDoAviso(service);
 
-        new AgendamentoDoAviso(service, Clock.fixed(Instant.parse(instante), ZoneOffset.UTC)).verificarHorario();
+        agendamento.verificarAvisos();
+        agendamento.verificarAvisos();
 
-        verify(service, times(envios)).enviarAvisosDeHoje();
+        verify(service, times(2)).enviarAvisosDeHoje();
     }
 
     @Test
     void agendadorEhAcionadoACadaMinutoNoFusoDeSaoPaulo() throws NoSuchMethodException {
-        Scheduled agendamento = AgendamentoDoAviso.class.getMethod("verificarHorario")
+        Scheduled agendamento = AgendamentoDoAviso.class.getMethod("verificarAvisos")
                 .getAnnotation(Scheduled.class);
 
         assertThat(agendamento.zone()).isEqualTo("America/Sao_Paulo");

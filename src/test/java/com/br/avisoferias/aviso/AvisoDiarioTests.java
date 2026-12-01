@@ -142,7 +142,7 @@ class AvisoDiarioTests {
         assertThat(Arrays.stream(recebidas[0].getAllRecipients()).map(Object::toString)).containsExactly(DESTINO);
         assertThat(recebidas[0].getFrom()[0]).hasToString(REMETENTE);
         assertThat(avisos()).containsExactly(new Aviso(id + ":" + hoje, id, LocalDate.parse(hoje),
-                Instant.parse(hoje + "T15:00:00Z"), ResultadoDoAviso.ENVIADO));
+                Instant.parse(hoje + "T15:00:00Z"), ResultadoDoAviso.ENVIADO, LocalDate.parse(inicio), 1));
     }
 
     @ParameterizedTest
@@ -271,7 +271,7 @@ class AvisoDiarioTests {
     }
 
     @Test
-    void conexaoRecusadaEhFalhaENaoHaNovaTentativa(CapturedOutput saida) throws IOException {
+    void conexaoRecusadaEhFalhaENaoHaNovaTentativaImediata(CapturedOutput saida) throws IOException {
         salvar("2999-10-20");
         salvar("2999-10-25");
         remetenteDeEmail.setPort(portaFechada());
@@ -302,13 +302,14 @@ class AvisoDiarioTests {
     }
 
     @Test
-    void historicoGuardaSomentePeriodoDiaHorarioEResultadoSemEnderecos(CapturedOutput saida) {
+    void historicoGuardaSomenteOsDadosDoAvisoSemEnderecos(CapturedOutput saida) {
         salvar("2999-10-25");
 
         service.enviarAvisosDeHoje();
 
         Document registro = mongoTemplate.getCollection("avisos").find().first();
-        assertThat(registro).containsOnlyKeys("_id", "periodoId", "dia", "horario", "resultado", "_class");
+        assertThat(registro).containsOnlyKeys(
+                "_id", "periodoId", "dia", "horario", "resultado", "dataInicio", "tentativas", "_class");
         assertThat(registro.toJson()).doesNotContain(DESTINO, REMETENTE, SENHA, "@");
         assertThat(saida).doesNotContain(DESTINO, REMETENTE, SENHA);
     }

@@ -3,7 +3,9 @@ package com.br.avisoferias.aviso;
 import com.br.avisoferias.periodo.Periodo;
 import com.br.avisoferias.periodo.PeriodoRepository;
 import java.time.Clock;
+import java.time.Instant;
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.time.ZoneId;
 import java.util.List;
 import lombok.extern.slf4j.Slf4j;
@@ -15,6 +17,8 @@ import org.springframework.stereotype.Service;
 public class AvisoDiarioService {
 
     static final ZoneId FUSO = ZoneId.of("America/Sao_Paulo");
+
+    private static final LocalTime HORARIO = LocalTime.NOON;
 
     private final PeriodoRepository periodos;
     private final HistoricoDeAvisos historico;
@@ -29,12 +33,20 @@ public class AvisoDiarioService {
         this.clock = clock;
     }
 
-    /** Tenta uma vez o aviso de hoje de cada período na janela que ainda não teve tentativa no dia. */
+    /**
+     * Envia o que estiver devido: a partir das 12h e até o fim do dia, o aviso de cada período na
+     * janela que ainda não teve tentativa no dia, ou cuja {@code FALHA} já pode ser repetida.
+     * Pode ser chamado a qualquer momento e por execuções simultâneas.
+     */
     public void enviarAvisosDeHoje() {
         if (!envio.configurado()) {
             return;
         }
-        LocalDate hoje = LocalDate.now(clock.withZone(FUSO));
+        Instant agora = clock.instant();
+        if (!aPartirDoHorario(agora)) {
+            return;
+        }
+        LocalDate hoje = dia(agora);
         List<Periodo> cadastrados;
         try {
             cadastrados = periodos.findAllByOrderByDataInicioAsc();
@@ -46,7 +58,7 @@ public class AvisoDiarioService {
         for (Periodo periodo : cadastrados) {
             if (naJanela(periodo.dataInicio(), hoje)) {
                 try {
-                    avisar(periodo.id(), hoje);
+                    avisar(periodo.id());
                 } catch (RuntimeException e) {
                     // a falha de um período não impede os demais
                     log.warn("Falha ao processar o aviso de um período: {}", e.getClass().getSimpleName());
@@ -60,15 +72,27 @@ public class AvisoDiarioService {
         return !hoje.isBefore(dataInicio.withDayOfMonth(1)) && hoje.isBefore(dataInicio);
     }
 
-    private void avisar(String periodoId, LocalDate hoje) {
+    private void avisar(String periodoId) {
         // Relê o período: os envios anteriores demoram, e ele pode ter sido excluído ou editado.
         Periodo atual = periodos.findById(periodoId).orElse(null);
-        if (atual == null || !naJanela(atual.dataInicio(), hoje)) {
+        // Pelo mesmo motivo, o horário é lido de novo: o dia pode ter acabado.
+        Instant agora = clock.instant();
+        LocalDate hoje = dia(agora);
+        if (atual == null || !aPartirDoHorario(agora) || !naJanela(atual.dataInicio(), hoje)) {
             return;
         }
-        Aviso aviso = Aviso.pendente(periodoId, hoje, clock.instant());
+        Aviso aviso = Aviso.pendente(periodoId, hoje, atual.dataInicio(), agora);
         if (historico.reservar(aviso)) {
             historico.registrarResultado(aviso, envio.enviar(atual.dataInicio(), hoje));
         }
+    }
+
+    private static boolean aPartirDoHorario(Instant instante) {
+        // a folga de 1s aceita um disparo ligeiramente adiantado
+        return !LocalTime.ofInstant(instante.plusSeconds(1), FUSO).isBefore(HORARIO);
+    }
+
+    private static LocalDate dia(Instant instante) {
+        return LocalDate.ofInstant(instante, FUSO);
     }
 }

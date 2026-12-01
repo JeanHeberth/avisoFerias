@@ -1,11 +1,15 @@
 package com.br.avisoferias.aviso;
 
+import jakarta.mail.MessagingException;
+import jakarta.mail.SendFailedException;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 import lombok.extern.slf4j.Slf4j;
+import org.eclipse.angus.mail.smtp.SMTPAddressFailedException;
+import org.eclipse.angus.mail.smtp.SMTPSendFailedException;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mail.MailAuthenticationException;
 import org.springframework.mail.MailParseException;
@@ -83,17 +87,48 @@ public class EnvioDeEmail {
         return mensagem;
     }
 
-    /** Só é certa a falha anterior à transmissão da mensagem; na dúvida, o resultado é incerto. */
+    /**
+     * É certa a falha anterior à transmissão da mensagem e a recusa em que o servidor informa não
+     * a ter aceitado; na dúvida, o resultado é incerto.
+     */
     private static boolean falhaCerta(RuntimeException erro) {
         if (erro instanceof MailAuthenticationException || erro instanceof MailParseException
                 || erro instanceof MailPreparationException) {
             return true;
         }
         // Quando a conexão falha, o JavaMailSenderImpl atribui a própria causa a cada mensagem. Nas
-        // falhas ao fechar a conexão, depois da transmissão, isso não acontece.
+        // falhas ao fechar a conexão, depois da transmissão, isso não acontece. Já o erro do envio
+        // de uma mensagem chega somente em getFailedMessages().
         return erro instanceof MailSendException falha
-                && falha.getCause() != null
                 && !falha.getFailedMessages().isEmpty()
-                && falha.getFailedMessages().values().stream().allMatch(motivo -> motivo == falha.getCause());
+                && falha.getFailedMessages().values().stream()
+                        .allMatch(motivo -> motivo == falha.getCause() || recusaComprovada(motivo));
+    }
+
+    /**
+     * Só vale uma resposta 4xx ou 5xx do servidor. Conforme o SMTPTransport, a resposta a MAIL,
+     * DATA ou ao fim da mensagem chega numa SMTPSendFailedException, cujo código é -1 quando a
+     * conexão cai sem resposta. A recusa de um destinatário (RCPT), anterior à transmissão, chega
+     * numa SendFailedException que encadeia uma SMTPAddressFailedException.
+     */
+    private static boolean recusaComprovada(Exception motivo) {
+        if (motivo instanceof SMTPSendFailedException recusa) {
+            return codigoDeRecusa(recusa.getReturnCode());
+        }
+        if (motivo instanceof SendFailedException falha) {
+            for (Exception proxima = falha.getNextException();
+                    proxima instanceof MessagingException encadeada;
+                    proxima = encadeada.getNextException()) {
+                if (encadeada instanceof SMTPAddressFailedException destinatario
+                        && codigoDeRecusa(destinatario.getReturnCode())) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private static boolean codigoDeRecusa(int codigo) {
+        return codigo >= 400 && codigo <= 599;
     }
 }

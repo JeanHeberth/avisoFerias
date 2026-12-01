@@ -126,17 +126,57 @@ class InicioDosAvisosTests {
     }
 
     @Test
-    void comOAgendamentoLigadoOAvisoSaiSemChamadaDireta() {
+    void aoIniciarDepoisDasDozeComOAgendamentoLigadoOAvisoSaiSemChamadaDireta() {
         Map<String, String> variaveis = completas();
         try (ConfigurableApplicationContext aplicacao = iniciar(MONGO.getReplicaSetUrl("avisoFerias"), variaveis)) {
             prepararUmPeriodoNaJanela(aplicacao);
         }
         variaveis.put("aviso-ferias.aviso.cron", "* * * * * *");
+        // 18h30 em São Paulo
+        relogio.ajustar("2999-10-10T21:30:00Z");
 
         try (ConfigurableApplicationContext aplicacao = iniciar(MONGO.getReplicaSetUrl("avisoFerias"), variaveis)) {
             assertThat(SMTP.waitForIncomingEmail(15_000, 1)).isTrue();
             // novos disparos no mesmo dia não repetem o envio
             assertThat(SMTP.waitForIncomingEmail(2_500, 2)).isFalse();
+        }
+    }
+
+    /** Como no retorno de uma suspensão: a aplicação já está aberta e o horário salta. */
+    @Test
+    void quandoORelogioSaltaParaDepoisDasDozeOAvisoSaiNoDisparoSeguinte() {
+        // 9h em São Paulo
+        relogio.ajustar("2999-10-10T12:00:00Z");
+        Map<String, String> variaveis = completas();
+        variaveis.put("aviso-ferias.aviso.cron", "* * * * * *");
+
+        try (ConfigurableApplicationContext aplicacao = iniciar(MONGO.getReplicaSetUrl("avisoFerias"), variaveis)) {
+            prepararUmPeriodoNaJanela(aplicacao);
+            assertThat(SMTP.waitForIncomingEmail(2_500, 1)).isFalse();
+
+            relogio.ajustar("2999-10-10T19:00:00Z");
+
+            assertThat(SMTP.waitForIncomingEmail(15_000, 1)).isTrue();
+        }
+    }
+
+    @Test
+    void quandoOBancoVoltaNoMesmoDiaOAvisoEhEnviado() {
+        try (ConfigurableApplicationContext aplicacao = iniciar(MONGO.getReplicaSetUrl("avisoFerias"), completas())) {
+            prepararUmPeriodoNaJanela(aplicacao);
+            AvisoDiarioService service = aplicacao.getBean(AvisoDiarioService.class);
+
+            MONGO.getDockerClient().pauseContainerCmd(MONGO.getContainerId()).exec();
+            try {
+                service.enviarAvisosDeHoje();
+                assertThat(SMTP.getReceivedMessages()).isEmpty();
+            } finally {
+                MONGO.getDockerClient().unpauseContainerCmd(MONGO.getContainerId()).exec();
+            }
+            relogio.ajustar("2999-10-10T15:01:00Z");
+            service.enviarAvisosDeHoje();
+
+            assertThat(SMTP.getReceivedMessages()).hasSize(1);
         }
     }
 
