@@ -1,0 +1,6 @@
+spring:
+  application:
+    name: avisoFerias
+  mongodb:
+    uri: ${MONGO_URI_NUVEM}
+    database: avisoFerias
