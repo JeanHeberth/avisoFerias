@@ -4,3 +4,15 @@ spring:
   mongodb:
     uri: ${MONGO_URI_NUVEM}
     database: avisoFerias
+
+server:
+  # Sem login: a aplicação só é acessível pelo próprio computador.
+  address: 127.0.0.1
+  servlet:
+    session:
+      tracking-modes: cookie
+  port: 8089
+
+aviso-ferias:
+  mongodb:
+    limite-de-espera: 5s

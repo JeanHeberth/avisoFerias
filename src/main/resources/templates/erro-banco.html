@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Banco de dados indisponível</title>
+    <link rel="stylesheet" th:href="@{/estilo.css}">
+</head>
+<body>
+<main>
+    <h1>Banco de dados indisponível</h1>
+    <p class="erro" role="alert">Não foi possível acessar o banco de dados. A operação não foi confirmada.</p>
+    <p>Verifique a conexão com a internet e confira a lista antes de tentar novamente.</p>
+    <p><a th:href="@{/}">Voltar para a lista</a></p>
+</main>
+</body>
+</html>

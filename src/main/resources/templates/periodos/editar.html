@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Editar período de férias</title>
+    <link rel="stylesheet" th:href="@{/estilo.css}">
+</head>
+<body>
+<main>
+    <h1>Editar período</h1>
+
+    <p class="erro" role="alert" th:if="${erro}" th:text="${erro}"></p>
+
+    <p>Data atual: <strong th:text="${#temporals.format(periodo.dataInicio(), 'dd/MM/yyyy')}"></strong></p>
+    <form method="post" th:action="@{/periodos/{id}(id=${periodo.id()})}">
+        <label for="dataInicio">Nova data de início</label>
+        <input type="date" id="dataInicio" name="dataInicio" th:value="${dataInformada}">
+        <button type="submit">Salvar</button>
+    </form>
+
+    <p><a th:href="@{/}">Voltar para a lista</a></p>
+</main>
+</body>
+</html>

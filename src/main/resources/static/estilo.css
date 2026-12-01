@@ -1,0 +1,8 @@
+body { font-family: system-ui, sans-serif; line-height: 1.5; margin: 0; }
+main { max-width: 32rem; margin: 0 auto; padding: 1rem; }
+input, button { font: inherit; }
+table { border-collapse: collapse; width: 100%; }
+th, td { border-bottom: 1px solid #ccc; padding: .5rem; text-align: left; }
+.acoes { display: flex; gap: 1rem; align-items: center; }
+.sucesso { color: #14652f; }
+.erro { color: #a11212; }

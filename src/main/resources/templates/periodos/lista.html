@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Períodos de férias</title>
+    <link rel="stylesheet" th:href="@{/estilo.css}">
+</head>
+<body>
+<main>
+    <h1>Períodos de férias</h1>
+
+    <p class="sucesso" role="status" th:if="${sucesso}" th:text="${sucesso}"></p>
+    <p class="erro" role="alert" th:if="${erro}" th:text="${erro}"></p>
+
+    <h2>Novo período</h2>
+    <form method="post" th:action="@{/periodos}">
+        <label for="dataInicio">Data de início</label>
+        <input type="date" id="dataInicio" name="dataInicio" th:value="${dataInformada}">
+        <button type="submit">Salvar</button>
+    </form>
+
+    <h2>Períodos cadastrados</h2>
+    <p th:if="${periodos.isEmpty()}">Nenhum período cadastrado.</p>
+    <table th:unless="${periodos.isEmpty()}">
+        <thead>
+        <tr>
+            <th scope="col">Data de início</th>
+            <th scope="col">Ações</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="periodo : ${periodos}">
+            <td th:text="${#temporals.format(periodo.dataInicio(), 'dd/MM/yyyy')}"></td>
+            <td class="acoes">
+                <a th:href="@{/periodos/{id}/editar(id=${periodo.id()})}">Editar</a>
+                <form method="post" th:action="@{/periodos/{id}/excluir(id=${periodo.id()})}">
+                    <button type="submit">Excluir</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</main>
+</body>
+</html>

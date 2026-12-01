@@ -1,0 +1,8 @@
+# Somente para testes. Tem precedência sobre o application.yaml principal, para que um teste
+# sem Testcontainers (inclusive pela IDE) não use a MONGO_URI_NUVEM.
+# Limite: variáveis de ambiente precedem este arquivo. Numa execução pela IDE com
+# SPRING_MONGODB_URI definida, ela vence; só o `./gradlew test` a remove.
+# Os testes com banco substituem esta conexão via @ServiceConnection.
+spring:
+  mongodb:
+    uri: mongodb://banco-de-teste-nao-configurado.invalid:27017/avisoFerias
