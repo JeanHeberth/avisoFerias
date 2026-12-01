@@ -3,21 +3,27 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
     <title>Editar período de férias</title>
     <link rel="stylesheet" th:href="@{/estilo.css}">
 </head>
 <body>
-<main>
+<header th:replace="~{fragmentos :: topo}"></header>
+<main class="largura">
     <h1>Editar período</h1>
 
-    <p class="erro" role="alert" th:if="${erro}" th:text="${erro}"></p>
+    <p class="alerta erro" role="alert" th:if="${erro}" th:text="${erro}"></p>
 
-    <p>Data atual: <strong th:text="${#temporals.format(periodo.dataInicio(), 'dd/MM/yyyy')}"></strong></p>
-    <form method="post" th:action="@{/periodos/{id}(id=${periodo.id()})}">
-        <label for="dataInicio">Nova data de início</label>
-        <input type="date" id="dataInicio" name="dataInicio" th:value="${dataInformada}">
-        <button type="submit">Salvar</button>
-    </form>
+    <section class="cartao">
+        <p class="data-atual">Data atual: <strong th:text="${#temporals.format(periodo.dataInicio(), 'dd/MM/yyyy')}"></strong></p>
+        <form class="formulario" method="post" th:action="@{/periodos/{id}(id=${periodo.id()})}">
+            <label for="dataInicio">Nova data de início</label>
+            <div class="linha">
+                <input type="date" id="dataInicio" name="dataInicio" th:value="${dataInformada}">
+                <button class="botao principal" type="submit">Salvar</button>
+            </div>
+        </form>
+    </section>
 
     <p><a th:href="@{/}">Voltar para a lista</a></p>
 </main>

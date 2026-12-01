@@ -3,15 +3,19 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
     <title>Banco de dados indisponível</title>
     <link rel="stylesheet" th:href="@{/estilo.css}">
 </head>
 <body>
-<main>
+<header th:replace="~{fragmentos :: topo}"></header>
+<main class="largura">
     <h1>Banco de dados indisponível</h1>
-    <p class="erro" role="alert">Não foi possível acessar o banco de dados. A operação não foi confirmada.</p>
-    <p>Verifique a conexão com a internet e confira a lista antes de tentar novamente.</p>
-    <p><a th:href="@{/}">Voltar para a lista</a></p>
+    <p class="alerta erro" role="alert">Não foi possível acessar o banco de dados. A operação não foi confirmada.</p>
+    <section class="cartao">
+        <p>Verifique a conexão com a internet e confira a lista antes de tentar novamente.</p>
+        <a class="botao principal" th:href="@{/}">Voltar para a lista</a>
+    </section>
 </main>
 </body>
 </html>

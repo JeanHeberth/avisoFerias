@@ -3,44 +3,54 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
     <title>Períodos de férias</title>
     <link rel="stylesheet" th:href="@{/estilo.css}">
 </head>
 <body>
-<main>
+<header th:replace="~{fragmentos :: topo}"></header>
+<main class="largura">
     <h1>Períodos de férias</h1>
 
-    <p class="sucesso" role="status" th:if="${sucesso}" th:text="${sucesso}"></p>
-    <p class="erro" role="alert" th:if="${erro}" th:text="${erro}"></p>
+    <p class="alerta sucesso" role="status" th:if="${sucesso}" th:text="${sucesso}"></p>
+    <p class="alerta erro" role="alert" th:if="${erro}" th:text="${erro}"></p>
 
-    <h2>Novo período</h2>
-    <form method="post" th:action="@{/periodos}">
-        <label for="dataInicio">Data de início</label>
-        <input type="date" id="dataInicio" name="dataInicio" th:value="${dataInformada}">
-        <button type="submit">Salvar</button>
-    </form>
+    <section class="cartao" aria-labelledby="titulo-novo">
+        <h2 id="titulo-novo">Novo período</h2>
+        <form class="formulario" method="post" th:action="@{/periodos}">
+            <label for="dataInicio">Data de início</label>
+            <div class="linha">
+                <input type="date" id="dataInicio" name="dataInicio" th:value="${dataInformada}">
+                <button class="botao principal" type="submit">Salvar</button>
+            </div>
+        </form>
+    </section>
 
-    <h2>Períodos cadastrados</h2>
-    <p th:if="${periodos.isEmpty()}">Nenhum período cadastrado.</p>
-    <table th:unless="${periodos.isEmpty()}">
-        <thead>
-        <tr>
-            <th scope="col">Data de início</th>
-            <th scope="col">Ações</th>
-        </tr>
-        </thead>
-        <tbody>
-        <tr th:each="periodo : ${periodos}">
-            <td th:text="${#temporals.format(periodo.dataInicio(), 'dd/MM/yyyy')}"></td>
-            <td class="acoes">
-                <a th:href="@{/periodos/{id}/editar(id=${periodo.id()})}">Editar</a>
-                <form method="post" th:action="@{/periodos/{id}/excluir(id=${periodo.id()})}">
-                    <button type="submit">Excluir</button>
-                </form>
-            </td>
-        </tr>
-        </tbody>
-    </table>
+    <section class="cartao" aria-labelledby="titulo-lista">
+        <h2 id="titulo-lista">Períodos cadastrados</h2>
+        <p class="vazio" th:if="${periodos.isEmpty()}">Nenhum período cadastrado.</p>
+        <table th:unless="${periodos.isEmpty()}">
+            <thead>
+            <tr>
+                <th scope="col">Data de início</th>
+                <th scope="col" class="a-direita">Ações</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="periodo : ${periodos}">
+                <td class="data" th:text="${#temporals.format(periodo.dataInicio(), 'dd/MM/yyyy')}"></td>
+                <td>
+                    <div class="acoes">
+                        <a class="botao" th:href="@{/periodos/{id}/editar(id=${periodo.id()})}">Editar</a>
+                        <form method="post" th:action="@{/periodos/{id}/excluir(id=${periodo.id()})}">
+                            <button class="botao perigo" type="submit">Excluir</button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
 </main>
 </body>
 </html>
