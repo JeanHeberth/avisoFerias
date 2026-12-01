@@ -4,6 +4,23 @@ spring:
   mongodb:
     uri: ${MONGO_URI_NUVEM}
     database: avisoFerias
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    # Sem alguma das variáveis, a aplicação inicia com os avisos desativados.
+    username: ${GMAIL_USUARIO:}
+    password: ${GMAIL_SENHA_APP:}
+    properties:
+      mail.smtp:
+        auth: true
+        starttls:
+          enable: true
+          required: true
+        ssl.checkserveridentity: true
+        # em milissegundos
+        connectiontimeout: 10000
+        timeout: 30000
+        writetimeout: 30000
 
 server:
   # Sem login: a aplicação só é acessível pelo próprio computador.
@@ -14,5 +31,7 @@ server:
   port: 8089
 
 aviso-ferias:
+  email:
+    destino: ${AVISO_EMAIL_DESTINO:}
   mongodb:
     limite-de-espera: 5s

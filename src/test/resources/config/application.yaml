@@ -6,3 +6,11 @@
 spring:
   mongodb:
     uri: mongodb://banco-de-teste-nao-configurado.invalid:27017/avisoFerias
+  # Sem acesso ao Gmail: os testes de e-mail apontam para um servidor SMTP local.
+  mail:
+    host: smtp-de-teste-nao-configurado.invalid
+
+aviso-ferias:
+  aviso:
+    # "-" desliga o agendamento; o teste dele o religa.
+    cron: "-"

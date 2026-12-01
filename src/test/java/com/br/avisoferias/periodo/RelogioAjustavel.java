@@ -6,11 +6,11 @@ import java.time.ZoneId;
 import java.time.ZoneOffset;
 
 /** Relógio controlado pelo teste, para simular a passagem dos dias. */
-class RelogioAjustavel extends Clock {
+public class RelogioAjustavel extends Clock {
 
     private volatile Instant agora = Instant.EPOCH;
 
-    void ajustar(String instante) {
+    public void ajustar(String instante) {
         agora = Instant.parse(instante);
     }
 
