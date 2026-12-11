@@ -1,5 +1,6 @@
 plugins {
     id 'java'
+    id 'war'
     id 'org.springframework.boot' version '4.2.0'
     id 'io.spring.dependency-management' version '1.1.7'
 }
@@ -10,7 +11,7 @@ description = 'avisoFerias'
 
 java {
     toolchain {
-        languageVersion = JavaLanguageVersion.of(25)
+        languageVersion = JavaLanguageVersion.of(21)
     }
 }
 
@@ -26,6 +27,8 @@ dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-webmvc'
     // Exceções SMTP com o código do servidor, que comprovam a recusa de uma mensagem.
     implementation 'org.eclipse.angus:angus-mail'
+    // O Tomcat externo fornece o servidor; no bootRun e nos testes o embutido continua valendo.
+    providedRuntime 'org.springframework.boot:spring-boot-starter-tomcat-runtime'
     compileOnly 'org.projectlombok:lombok'
     developmentOnly 'org.springframework.boot:spring-boot-devtools'
     annotationProcessor 'org.projectlombok:lombok'
@@ -50,3 +53,12 @@ tasks.named('test') {
      'GMAIL_USUARIO', 'GMAIL_SENHA_APP', 'AVISO_EMAIL_DESTINO'].each { environment.remove(it) }
     environment.keySet().removeIf { it.startsWith('SPRING_MAIL_') || it.startsWith('AVISOFERIAS_EMAIL_') }
 }
+// Só o WAR executável/implantável do Spring Boot; sem o "-plain.war".
+tasks.named('war') {
+    enabled = false
+}
+
+tasks.named('bootWar') {
+    archiveFileName = "${rootProject.name}.war"
+}
+

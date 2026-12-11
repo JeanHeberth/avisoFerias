@@ -85,6 +85,18 @@ class OrigemLocalTests {
     }
 
     @Test
+    void conexaoDeOutraMaquinaEhRecusadaMesmoComHostLocal() throws Exception {
+        mockMvc.perform(post("/periodos/{id}/excluir", id).header("Host", "localhost:8080")
+                        .with(requisicao -> {
+                            requisicao.setRemoteAddr("192.0.2.10");
+                            return requisicao;
+                        }))
+                .andExpect(status().isForbidden());
+
+        assertThat(repository.findAll()).hasSize(1);
+    }
+
+    @Test
     void requisicaoSemHostEhRecusada() throws Exception {
         mockMvc.perform(get("/")).andExpect(status().isForbidden());
     }

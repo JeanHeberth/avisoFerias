@@ -4,9 +4,17 @@ import java.util.Map;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.boot.builder.SpringApplicationBuilder;
+import org.springframework.boot.web.servlet.support.SpringBootServletInitializer;
 
 @SpringBootApplication
-public class AvisoFeriasApplication {
+public class AvisoFeriasApplication extends SpringBootServletInitializer {
+
+    // Usado só no Tomcat externo, onde o main não roda: a configuração vem do ambiente do Tomcat.
+    @Override
+    protected SpringApplicationBuilder configure(SpringApplicationBuilder aplicacao) {
+        return aplicacao.sources(AvisoFeriasApplication.class);
+    }
 
     public static void main(String[] args) {
         var aplicacao = new SpringApplication(AvisoFeriasApplication.class);

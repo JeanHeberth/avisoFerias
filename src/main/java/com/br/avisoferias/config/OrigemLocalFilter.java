@@ -5,13 +5,15 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import java.net.InetAddress;
 import java.util.Set;
 import java.util.regex.Pattern;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 /**
- * Sem login, outro site aberto no navegador poderia chamar a aplicação local. Exige um Host
+ * Sem login, só aceita conexões do próprio computador: no Tomcat externo o server.address não
+ * vale. Além disso, outro site aberto no navegador poderia chamar a aplicação local. Exige um Host
  * local (barra DNS rebinding) e, nas alterações, recusa um Origin diferente do próprio Host.
  * Navegadores enviam Origin em todo POST de outra origem; por isso, uma requisição sem Origin
  * é tratada como vinda de um cliente que não é navegador.
@@ -38,7 +40,11 @@ public class OrigemLocalFilter extends OncePerRequestFilter {
         filterChain.doFilter(request, response);
     }
 
-    private static boolean permitida(HttpServletRequest request) {
+    private static boolean permitida(HttpServletRequest request) throws IOException {
+        // getRemoteAddr é sempre um IP literal: não há consulta de DNS.
+        if (!InetAddress.getByName(request.getRemoteAddr()).isLoopbackAddress()) {
+            return false;
+        }
         String host = request.getHeader("Host");
         if (host == null || !HOST_LOCAL.matcher(host).matches()) {
             return false;
