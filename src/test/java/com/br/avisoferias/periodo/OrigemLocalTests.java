@@ -97,6 +97,16 @@ class OrigemLocalTests {
     }
 
     @Test
+    void redePrivadaSemConfiguracaoEhRecusada() throws Exception {
+        mockMvc.perform(get("/").header("Host", "100.83.72.100:9999")
+                        .with(requisicao -> {
+                            requisicao.setRemoteAddr("100.90.1.2");
+                            return requisicao;
+                        }))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
     void requisicaoSemHostEhRecusada() throws Exception {
         mockMvc.perform(get("/")).andExpect(status().isForbidden());
     }

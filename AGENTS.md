@@ -12,6 +12,7 @@ Sistema que avisa por e-mail quantos dias faltam para o início das férias. Uso
 - Em erros de e-mail ou banco, registre só o tipo do erro: a mensagem pode expor dados.
 - Envie e-mail real somente com confirmação do usuário.
 - A aplicação não tem login: mantenha `server.address: 127.0.0.1` e o `OrigemLocalFilter`; altere dados somente por POST.
+- Por padrão o `OrigemLocalFilter` só aceita o computador local. O acesso por rede privada (Tailscale) só vale com `AVISO_HOSTS_PERMITIDOS` e `AVISO_REDES_PERMITIDAS` (propriedades `aviso-ferias.acesso.*`), definidas no ambiente do Tomcat; não grave esses valores no repositório nem aceite redes públicas.
 
 ## Where things are
 

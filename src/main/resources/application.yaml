@@ -31,6 +31,11 @@ server:
   port: 8089
 
 aviso-ferias:
+  acesso:
+    # Padrão: só o próprio computador. Para acessar por uma rede privada (ex.: Tailscale),
+    # defina AVISO_HOSTS_PERMITIDOS=100.83.72.100 e AVISO_REDES_PERMITIDAS=100.64.0.0/10
+    hosts-permitidos: ${AVISO_HOSTS_PERMITIDOS:}
+    redes-permitidas: ${AVISO_REDES_PERMITIDAS:}
   email:
     destino: ${AVISO_EMAIL_DESTINO:}
   mongodb:
